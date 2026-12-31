@@ -24,12 +24,15 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Find project root and build Debug APK
+      - name: Unzip project and build Debug APK
         run: |
+          if [ -f "RadioIsrael-Android.zip" ]; then
+            echo "Found RadioIsrael-Android.zip - extracting..."
+            unzip -o RadioIsrael-Android.zip -d project_src
+          fi
           ROOT_FILE=$(find . -name "settings.gradle.kts" | head -n 1)
           if [ -z "$ROOT_FILE" ]; then
-            echo "ERROR: settings.gradle.kts not found anywhere in the repo!"
-            ls -la
+            echo "ERROR: settings.gradle.kts not found!"
             exit 1
           fi
           PROJECT_DIR=$(dirname "$ROOT_FILE")
