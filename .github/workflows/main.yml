@@ -24,12 +24,23 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Unzip project and build Debug APK
+      - name: Unzip project, patch syntax, and build Debug APK
         run: |
           if [ -f "RadioIsrael-Android.zip" ]; then
             echo "Found RadioIsrael-Android.zip - extracting..."
             unzip -o RadioIsrael-Android.zip -d project_src
           fi
+
+          # Fix literal newline inside shareStation string in RadioViewModel.kt
+          python3 -c '
+          p = "project_src/app/src/main/java/com/radioisrael/app/ui/RadioViewModel.kt"
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+          s = s.replace("RADIO ISRAEL\n${station.websiteUrl}", "RADIO ISRAEL\\n${station.websiteUrl}")
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(s)
+          '
+
           ROOT_FILE=$(find . -name "settings.gradle.kts" | head -n 1)
           if [ -z "$ROOT_FILE" ]; then
             echo "ERROR: settings.gradle.kts not found!"
